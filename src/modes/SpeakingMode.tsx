@@ -78,6 +78,7 @@ export function SpeakingMode({ section }: { section: SectionId }) {
   const [heard, setHeard] = useState<string>();
   const [diff, setDiff] = useState<DiffToken[]>();
   const [err, setErr] = useState<string>();
+  const [interim, setInterim] = useState('');
   const stopRef = useRef<() => void>(() => {});
   const supported = recognitionSupported();
   const p = all[i % Math.max(all.length, 1)];
@@ -87,13 +88,15 @@ export function SpeakingMode({ section }: { section: SectionId }) {
   const random = () => { reset(); setI(Math.floor(Math.random() * all.length)); };
 
   const start = async () => {
+    if (listening) return;
     reset();
+    setInterim('');
     setListening(true);
-    const h = listenOnce('es-ES');
+    const h = listenOnce('es-ES', setInterim);
     stopRef.current = h.stop;
     try {
       const alts = await h.promise;
-      if (!alts.length) { setErr(RECOGNITION_ERRORS['no-speech']); return; }
+      if (!alts.length) { setErr(RECOGNITION_ERRORS['no-speech'] + ' Если так каждый раз — см. подсказку ниже.'); return; }
       // лучший из вариантов распознавания
       const best = alts.map((a) => ({ a, d: diffWords(p.text, a) })).sort((x, y) => diffScore(y.d, false).ok - diffScore(x.d, false).ok)[0];
       setHeard(best.a);
@@ -138,13 +141,24 @@ export function SpeakingMode({ section }: { section: SectionId }) {
         <div className="row">
           <button className="btn" onClick={() => void say(p.text)}>▶ Послушать <kbd>P</kbd></button>
           {supported && (
-            !listening ? <button className="btn primary" onClick={() => void start()}>🎤 Сказать <kbd>Space</kbd></button> : <button className="btn danger" onClick={() => stopRef.current()}>■ Слушаю… стоп</button>
+            !listening ? <button className="btn primary" onClick={(e) => { e.currentTarget.blur(); void start(); }}>🎤 Сказать <kbd>Space</kbd></button> : <button className="btn danger" onClick={() => stopRef.current()}>■ Готово</button>
           )}
           <button className="btn" onClick={() => go(-1)}>← </button>
           <button className="btn" onClick={() => go(1)}>Дальше →</button>
           <button className="btn" onClick={random}>Случайная</button>
         </div>
-        {err && <p className="bad-text">{err}</p>}
+        {listening && <p className="muted">🎙 Слушаю… говорите. {interim && <span lang="es">«{interim}»</span>}</p>}
+        {err && (
+          <div className="bad-text">
+            <p>{err}</p>
+            <ul className="small muted">
+              <li>Chrome: значок микрофона в адресной строке → «Разрешить». Нужен интернет (распознавание идёт на сервере Google).</li>
+              <li>Safari: включите диктовку — Системные настройки → Клавиатура → Диктовка.</li>
+              <li>Brave, Arc, Opera и другие «хромоподобные» браузеры часто не дают распознавание — откройте в Google Chrome.</li>
+              <li>Проверьте, что выбран правильный микрофон: Системные настройки → Звук → Вход.</li>
+            </ul>
+          </div>
+        )}
         {diff && s && (
           <>
             <p className="muted small">Распознано: «{heard}»</p>

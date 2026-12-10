@@ -33,24 +33,55 @@ export const RECOGNITION_ERRORS: Record<string, string> = {
   aborted: 'Остановлено.',
 };
 
-/** Слушает одну фразу; возвращает варианты распознавания (лучший — первый). */
-export function listenOnce(lang = 'es-ES'): { promise: Promise<string[]>; stop: () => void } {
+/**
+ * Слушает фразу. Непрерывный режим + промежуточные результаты: Safari часто отдаёт только interim,
+ * а Chrome в одиночном режиме обрывается, если начать говорить не сразу.
+ * Останавливается сам через `silenceMs` тишины после последних слов или через `maxMs`.
+ */
+export function listenOnce(
+  lang = 'es-ES',
+  onInterim?: (text: string) => void,
+  { silenceMs = 1600, maxMs = 12000 } = {},
+): { promise: Promise<string[]>; stop: () => void } {
   const C = ctor();
   if (!C) return { promise: Promise.reject(new Error('unsupported')), stop: () => {} };
   const rec = new C();
   rec.lang = lang;
-  rec.interimResults = false;
-  rec.maxAlternatives = 5;
-  rec.continuous = false;
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+  rec.continuous = true;
+  let silence: ReturnType<typeof setTimeout> | undefined;
+  const hard = setTimeout(() => rec.stop(), maxMs);
   const promise = new Promise<string[]>((resolve, reject) => {
-    let got: string[] = [];
+    let alts: string[] = [];
+    let failed = false;
     rec.onresult = (e) => {
-      const r = e.results[0];
-      got = Array.from({ length: r.length }, (_, i) => r[i].transcript);
+      // склеиваем все сегменты; для первого берём все альтернативы
+      const res = Array.from(e.results as ArrayLike<ArrayLike<RecAlt>>);
+      const head = res.map((r) => r[0]?.transcript ?? '').join(' ').replace(/\s+/g, ' ').trim();
+      const extra: string[] = [];
+      if (res.length === 1) for (let k = 1; k < res[0].length; k++) extra.push(res[0][k].transcript.trim());
+      alts = [head, ...extra].filter(Boolean);
+      onInterim?.(head);
+      clearTimeout(silence);
+      silence = setTimeout(() => rec.stop(), silenceMs);
     };
-    rec.onerror = (e) => reject(new Error(e.error));
-    rec.onend = () => resolve(got);
+    rec.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return; // решим в onend
+      failed = true;
+      reject(new Error(e.error));
+    };
+    rec.onend = () => {
+      clearTimeout(silence);
+      clearTimeout(hard);
+      if (!failed) resolve(alts);
+    };
   });
-  rec.start();
+  try {
+    rec.start();
+  } catch (e) {
+    clearTimeout(hard);
+    return { promise: Promise.reject(e instanceof Error ? e : new Error(String(e))), stop: () => {} };
+  }
   return { promise, stop: () => rec.stop() };
 }
