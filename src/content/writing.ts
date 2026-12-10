@@ -84,6 +84,59 @@ export const WRITING: WritingPrompt[] = [
     ],
     sample: 'En mi familia somos cuatro. Mi padre se llama Pablo y es bastante alto. Mi madre tiene el pelo largo y rizado. Tengo un hermano, Dani: es muy divertido y le encanta el fútbol.',
   },
+  {
+    id: 'presentate',
+    unit: 1,
+    title: 'Представься',
+    task: 'Напишите 3–4 предложения о себе: имя (llamarse), откуда вы (ser de), возраст (tener … años), профессия или учёба.',
+    minSentences: 3,
+    checks: [
+      { id: 'llamarse', label: 'me llamo … / se llama …', re: /\b(me|se|te) llam(o|a|as)\b/ },
+      { id: 'serde', label: 'soy de … / es de …', re: /\b(soy|es|eres) de\s+\S+/ },
+      { id: 'anos', label: 'tengo … años', re: /\b(tengo|tiene|tienes)\s+\S+(\s+\S+){0,2}\s+años\b/ },
+      { id: 'prof', label: 'профессия: soy estudiante / trabajo en … / trabajo de …', re: /\b(soy|es)\s+(estudiante|profesora?|cocinera?|camarera?|periodista|enfermera?|traductora?|secretaria?|deportista|científica?|comercial|médica?)\b|\btrabaj(o|a) (en|de|como)\b/ },
+    ],
+    sample: 'Hola, me llamo Daniel. Soy de Moscú, soy ruso. Tengo diecinueve años. Soy estudiante y trabajo de camarero en un bar.',
+  },
+  {
+    id: 'porque',
+    unit: 2,
+    title: 'Почему я учу испанский',
+    task: 'Напишите 3 предложения: почему вы учите испанский и что хотите делать. Используйте querer + инфинитив, porque и para / por.',
+    minSentences: 3,
+    checks: [
+      { id: 'querer', label: 'querer + инфинитив (quiero viajar…)', re: /\b(quiero|quieres|quiere|queremos|queréis|quieren)\s+[a-záéíóúñ]+(ar|er|ir)\b/ },
+      { id: 'porque', label: 'porque + глагол', re: /\bporque\s+\S+/ },
+      { id: 'para', label: 'para + инфинитив или por + существительное', re: /\bpara\s+[a-záéíóúñ]+(ar|er|ir)\b|\bpor\s+(mi|tu|su|el|la|los|las)\b/ },
+    ],
+    sample: 'Estudio español porque me gusta la cultura latina. También lo estudio por mi trabajo. Quiero viajar por Latinoamérica y quiero hablar con hispanohablantes.',
+  },
+  {
+    id: 'pais',
+    unit: 3,
+    title: 'Опиши страну',
+    task: 'Напишите 3–4 предложения о стране или регионе: hay, estar (где находится), ser + прилагательное, климат.',
+    minSentences: 3,
+    checks: [
+      { id: 'hay', label: 'hay (+ un / muchos / mucha…)', re: /\bhay\b/ },
+      { id: 'estar', label: 'está / están en …', re: /\b(está|están)\s+en\b/ },
+      { id: 'clima', label: 'климат или погода (el clima es…, hace calor…)', re: /\b(el clima es|hace (calor|frío|viento|sol)|llueve|nieva)\b/ },
+    ],
+    sample: 'Cuba es una isla muy bonita. Está en el mar Caribe. El clima es tropical y en verano hace mucho calor. En Cuba hay muchas playas y la capital es La Habana.',
+  },
+  {
+    id: 'ropa',
+    unit: 4,
+    title: 'Что я ношу',
+    task: 'Напишите 3 предложения о своей одежде: что вы обычно носите (llevar), цвета с согласованием, какую вещь предпочитаете.',
+    minSentences: 3,
+    checks: [
+      { id: 'llevar', label: 'llevar (llevo / lleva…)', re: /\b(llevo|llevas|lleva|llevamos|lleváis|llevan)\b/ },
+      { id: 'color', label: 'цвет (rojo, azules, negra…)', re: /\b(blanc|amarill|roj|negr)(o|a|os|as)\b|\b(naranja|rosa|lila|verde|azul|gris|marrón|beis|verdes|azules|grises|marrones)\b/ },
+      { id: 'pref', label: 'prefiero / me gusta(n) / me encanta(n)', re: /\b(prefiero|prefieres|prefiere|me gusta|me gustan|me encanta|me encantan)\b/ },
+    ],
+    sample: 'Normalmente llevo vaqueros y una camiseta blanca. En invierno llevo un abrigo negro y unas botas marrones. Prefiero la ropa cómoda y me encantan las zapatillas deportivas.',
+  },
 ];
 
 export interface FoundError {
@@ -103,7 +156,7 @@ export const COMMON_ERRORS: { re: RegExp; msg: string }[] = [
   { re: /\bmi (padres|hermanos|hermanas|abuelos|amigos|amigas|primos|primas|hijos|hijas|tíos)\b/g, msg: 'Мн. ч. → mis: «mis padres».' },
   { re: /\bmis (padre|madre|hermano|hermana|abuelo|abuela|amigo|amiga|primo|prima|hijo|hija|tío|tía)\b/g, msg: 'Ед. ч. → mi: «mi padre».' },
   { re: /\bson la una\b/g, msg: '1 час — «es la una».' },
-  { re: /\bes las\b/g, msg: 'Кроме часа — «son las…».' },
+  { re: /\bes las (dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/g, msg: 'Кроме часа — «son las…».' },
   { re: /\ba la (dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/g, msg: '«a las dos», а не «a la dos».' },
   { re: /\b(antes|después) de (desayuno|comida|cena|ducha)\b/g, msg: 'antes de / después de + инфинитив: «antes de desayunar».' },
   { re: /\byo (levanto|ducho|visto|acuesto|despierto|lavo)\b/g, msg: 'Возвратный глагол: «yo me levanto».' },

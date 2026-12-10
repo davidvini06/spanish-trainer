@@ -52,14 +52,18 @@ describe('банк заданий', () => {
 });
 
 describe('ключи сверяются с генераторами', () => {
-  it('тип 4: ответ = таблица спряжения', () => {
-    for (const t of manual.filter((x) => x.type === 't4'))
+  it('глаголы (типы 4, 17, 21): ответ = таблица спряжения', () => {
+    let n = 0;
+    for (const t of manual)
       for (const it of t.items) {
-        const meta = it.meta as VerbMeta;
+        const meta = it.meta as VerbMeta | undefined;
+        if (!meta || !('verb' in meta)) continue;
+        n++;
         const v = findVerb(meta.verb)!;
         expect(v, meta.verb).toBeTruthy();
         expect(it.blanks[0].accept[0].toLowerCase(), it.text).toBe(conjugate(v, meta.person));
       }
+    expect(n).toBeGreaterThan(100);
   });
 
   it('тип 9: ручной эталон входит в варианты генератора времени', () => {

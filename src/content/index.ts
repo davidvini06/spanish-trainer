@@ -8,7 +8,8 @@ import { T10_U6, T11_U6, T12_U6, T1_U6, T4_U6, T8_U6, T9_U6 } from './unit6/task
 import { genFamilyTask } from '../gen/family';
 import { genGustar, genPossessive, genVerbTask } from '../gen/grammar';
 import { genTimeTask } from '../gen/timeTasks';
-import { UNIT_PACKS_1_4 } from './units1to4';
+import { UNIT_PACKS_1_4 } from './units1to4/index';
+import { genBigNumberTask, genNumberTask } from '../gen/numberTasks';
 
 export interface UnitPack {
   unit: UnitId;
@@ -96,6 +97,8 @@ export const GENERATORS: Partial<Record<TaskType, { units: UnitId[]; gen: (rng: 
   t5: { units: [5], gen: (rng) => genGustar(rng) },
   t6: { units: [5], gen: (rng) => genPossessive(rng) },
   t9: { units: [6], gen: (rng) => genTimeTask(rng) },
+  t18: { units: [1], gen: (rng) => genNumberTask(rng) },
+  t26: { units: [4], gen: (rng) => genBigNumberTask(rng) },
 };
 
 // ---------- рамка для типа 1 ----------

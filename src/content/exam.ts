@@ -157,8 +157,65 @@ export function buildExam(section: 'kr' | 'zachet', units: readonly UnitId[], se
   return buildZachetExam(units, seed);
 }
 
-/** Зачёт: заполняется в итерации 3; пока — блоки КР. */
+const KR_BLOCK_UNIT: Record<string, UnitId> = { look: 5, family: 5, gustar: 5, pron: 5, poss: 5, acc: 5, days: 6, time: 6, routine: 6, irr: 6 };
+
+/** Блок из одного типа: ручные пункты + генератор, ровно 7 пропусков (или undefined, если не набирается). */
+function simpleBlock(id: string, title: string, instruction: string, types: TaskType[], unit: UnitId, rng: Rng, used: Set<string>, filter?: (it: Item) => boolean): ExamBlock | undefined {
+  const pool = rng.shuffle([...types.flatMap((t) => items(t, [unit], rng, filter)), ...types.flatMap((t) => generated(t, rng, 12, [unit]))]);
+  const its = takeBlanks(pool, BLANKS_PER_BLOCK, used);
+  if (blanksOf(its) !== BLANKS_PER_BLOCK) return undefined;
+  return { id, title, sections: [{ instruction, type: types[0], unit, items: its }] };
+}
+
+/** Зачёт: до 10 блоков по 7 пропусков из выбранных юнитов (поровну по юнитам). */
 export function buildZachetExam(units: readonly UnitId[], seed = Date.now()): Exam {
-  const e = buildKrExam(seed);
-  return { ...e, id: `zachet-${seed}`, title: 'Пробный вариант · зачёт', units: [...units] };
+  const rng = new Rng(seed);
+  const used = new Set<string>();
+  const byUnit = new Map<UnitId, (() => ExamBlock | undefined)[]>();
+  const reg = (u: UnitId, f: () => ExamBlock | undefined) => {
+    if (!units.includes(u)) return;
+    byUnit.set(u, [...(byUnit.get(u) ?? []), f]);
+  };
+  if (units.includes(5) || units.includes(6)) {
+    const kr = buildKrExam(seed);
+    for (const b of kr.blocks) reg(KR_BLOCK_UNIT[b.id], () => b);
+  }
+  reg(1, () => simpleBlock('greet', 'Приветствия и вопросы о себе', 'Переведите / дополните по-испански.', ['t14'], 1, rng, used));
+  reg(1, () => simpleBlock('art', 'Род и артикли', 'Вставьте артикль или нужную форму слова.', ['t15', 't16'], 1, rng, used));
+  reg(1, () => simpleBlock('ser', 'ser, tener, llamarse', 'Вставьте форму глагола в presente.', ['t17'], 1, rng, used));
+  reg(1, () => simpleBlock('num', 'Числа 0–100', 'Напишите число словами (или цифрами).', ['t18'], 1, rng, used));
+  reg(1, () => simpleBlock('prof', 'Профессии, национальности, языки', 'Впишите испанское слово без артикля.', ['t19'], 1, rng, used));
+  reg(2, () => simpleBlock('places', 'Места и досуг (al, del)', 'Дополните перевод.', ['t20'], 2, rng, used));
+  reg(2, () => simpleBlock('pres', 'Presente: правильные, hacer, querer', 'Вставьте форму глагола в presente.', ['t21'], 2, rng, used));
+  reg(2, () => simpleBlock('porpara', 'por / porque / para', 'Выберите por, porque или para.', ['t22'], 2, rng, used));
+  reg(3, () => simpleBlock('hay', 'hay / estar / ser', 'Вставьте hay, está / están или es / son.', ['t23'], 3, rng, used));
+  reg(3, () => simpleBlock('cuant', 'muy / mucho, вопросы, superlativo', 'Вставьте пропущенное слово.', ['t24'], 3, rng, used));
+  reg(3, () => {
+    const t = buildBoxTask(tasksFor('t1', [3]), rng, 7, 'extra', 'geo');
+    return t && blanksOf(t.items) === 7 ? { id: 'geo', title: 'Погода и география', sections: [{ instruction: 'Completa con las palabras del recuadro. Hay palabras de más.', box: t.box, type: 't1', unit: 3, items: t.items }] } : undefined;
+  });
+  reg(4, () => simpleBlock('dem', 'Демонстративы, цвета, покупки', 'Вставьте слово в нужной форме.', ['t25'], 4, rng, used));
+  reg(4, () => simpleBlock('big', 'Числа 100–1 000 000', 'Напишите число словами.', ['t26'], 4, rng, used));
+  reg(4, () => simpleBlock('pref', 'preferir, ir, tener que', 'Вставьте форму глагола в presente.', ['t4'], 4, rng, used));
+
+  // по кругу по юнитам, внутри юнита — случайные блоки
+  const queues = new Map([...byUnit].map(([u, fs]) => [u, rng.shuffle(fs)] as const));
+  const picked: { u: UnitId; b: ExamBlock }[] = [];
+  const order = rng.shuffle([...queues.keys()]);
+  while (picked.length < 10 && [...queues.values()].some((q) => q.length)) {
+    for (const u of order) {
+      if (picked.length >= 10) break;
+      const q = queues.get(u)!;
+      while (q.length) {
+        const b = q.shift()!();
+        if (b && b.sections.length) {
+          picked.push({ u, b });
+          break;
+        }
+      }
+    }
+  }
+  picked.sort((a, b) => a.u - b.u);
+  const writing = rng.shuffle(writingFor(units)).slice(0, 2);
+  return { id: `zachet-${seed}`, title: `Пробный вариант · зачёт (юниты ${[...units].sort().join(', ')})`, createdAt: Date.now(), blocks: picked.map((p) => p.b), writing, units: [...units] };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkBlank, checkRu, normalize } from '../src/lib/normalize';
 import { expand, parseItem, revealBlank } from '../src/lib/dsl';
-import { numberToWords, wordsToNumber } from '../src/gen/numbers';
+import { bigNumberToWords, numberToWords, wordsToNumber } from '../src/gen/numbers';
 
 describe('проверка ответов', () => {
   it('пробелы, регистр, финальная пунктуация', () => {
@@ -74,5 +74,29 @@ describe('числа', () => {
     expect(numberToWords(16)).toBe('dieciséis');
     expect(numberToWords(34)).toBe('treinta y cuatro');
     expect(numberToWords(100)).toBe('cien');
+  });
+});
+
+describe('большие числа (юнит 4)', () => {
+  it('как в учебнике', () => {
+    expect(bigNumberToWords(100)).toBe('cien');
+    expect(bigNumberToWords(101)).toBe('ciento uno');
+    expect(bigNumberToWords(102)).toBe('ciento dos');
+    expect(bigNumberToWords(500)).toBe('quinientos');
+    expect(bigNumberToWords(700)).toBe('setecientos');
+    expect(bigNumberToWords(900)).toBe('novecientos');
+    expect(bigNumberToWords(1000)).toBe('mil');
+    expect(bigNumberToWords(2000)).toBe('dos mil');
+    expect(bigNumberToWords(10000)).toBe('diez mil');
+    expect(bigNumberToWords(100000)).toBe('cien mil');
+    expect(bigNumberToWords(200000)).toBe('doscientos mil');
+    expect(bigNumberToWords(1000000)).toBe('un millón');
+    expect(bigNumberToWords(2000000)).toBe('dos millones');
+    expect(bigNumberToWords(3453276)).toBe('tres millones cuatrocientos cincuenta y tres mil doscientos setenta y seis');
+    expect(bigNumberToWords(21000)).toBe('veintiún mil');
+    expect(bigNumberToWords(31000)).toBe('treinta y un mil');
+    expect(bigNumberToWords(200, true)).toBe('doscientas');
+    expect(bigNumberToWords(201, true)).toBe('doscientas una');
+    expect(bigNumberToWords(1000000000 - 1)).toBe('novecientos noventa y nueve millones novecientos noventa y nueve mil novecientos noventa y nueve');
   });
 });

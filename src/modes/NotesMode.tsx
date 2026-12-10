@@ -9,6 +9,10 @@ import type { SectionId, UnitId } from '../lib/types';
 const NOTES: Partial<Record<UnitId, ComponentType>> = { ...NOTES_1_4, 5: Unit5Notes, 6: Unit6Notes };
 
 const CHEAT: Partial<Record<UnitId, string[]>> = {
+  1: ['soy / eres / es / somos / sois / son · tengo… años · me llamo', 'род: -o→-a, согласная→+a (alemán→alemana), -ista/-ante/-ense — одна форма', '16–29 одним словом с ударением (dieciséis, veintidós); 31+ через y'],
+  2: ['el/la/los/las, un/una/unos/unas; la mano, la foto, el idioma, el sofá, el clima', 'a+el=al, de+el=del', 'hago, quiero; por + сущ., porque + глагол, para + инфинитив'],
+  3: ['ser — описать; hay — есть (без el/la); estar — где находится', 'mucho/a/os/as + сущ.; muy + прил.; глагол + mucho', 'el … más … de; ¿qué? (определить) / ¿cuál? (выбрать)'],
+  4: ['este/esta/estos/estas, esto; la azul, la de tirantes', 'rojo/a/os/as; verde(s), azul(es); naranja, rosa — неизменяемые', 'cuesta/cuestan; tengo que + инф.; prefiero, voy', 'quinientos, setecientos, novecientos; mil; un millón'],
   5: [
     'Es + (muy/bastante/un poco*) + прил.; tiene el pelo… / los ojos…; *un poco — только «негативные»',
     'me/te/le/nos/os/les + gusta (ед. ч., инфинитив) / gustan (мн. ч.); encantar без mucho; артикль: me gusta el cine',

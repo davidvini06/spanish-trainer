@@ -65,3 +65,32 @@ describe('свободное письмо', () => {
     expect(analyzeWriting(p, 'Es alto. Tiene el pelo rubio.').enough).toBe(false);
   });
 });
+
+import { buildZachetExam } from '../src/content/exam';
+import type { UnitId } from '../src/lib/types';
+
+describe('пробный вариант зачёта', () => {
+  it('все юниты: 10 блоков по 7, ключ проходит проверку', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const e = buildZachetExam([1, 2, 3, 4, 5, 6], seed);
+      expect(e.blocks.length).toBe(10);
+      expect(examMax(e)).toBe(70);
+      const units = new Set(e.blocks.flatMap((b) => b.sections.map((s) => s.unit)));
+      expect(units.size, `seed ${seed}`).toBe(6);
+      for (const b of e.blocks) for (const s of b.sections) for (const it of s.items) for (const bl of it.blanks) expect(checkBlank(bl.accept[0], bl.accept, bl.full).verdict).toBe('ok');
+    }
+  });
+
+  it('любой набор юнитов даёт блоки только из этих юнитов', () => {
+    const sets: UnitId[][] = [[1], [2], [3], [4], [1, 2], [3, 4], [2, 5], [1, 6]];
+    for (const units of sets)
+      for (let seed = 1; seed <= 20; seed++) {
+        const e = buildZachetExam(units, seed);
+        expect(e.blocks.length, `${units} ${seed}`).toBeGreaterThanOrEqual(2);
+        for (const b of e.blocks) {
+          expect(b.sections.reduce((a, s) => a + blanksOf(s.items), 0)).toBe(7);
+          for (const s of b.sections) expect(units, b.id).toContain(s.unit);
+        }
+      }
+  });
+});
