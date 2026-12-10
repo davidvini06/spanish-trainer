@@ -267,3 +267,60 @@ kbd {
   .type-pct { display: none; }
   .home-title { font-size: 1.6rem; }
 }
+
+/* ---------- КР ---------- */
+.num-input { width: 80px; }
+.exam-bar {
+  position: sticky; top: 61px; z-index: 5; display: flex; align-items: center; gap: 14px;
+  padding: 10px 16px; margin: -8px 0 10px; border-radius: 12px;
+  background: rgba(26, 34, 51, 0.95); border: 1px solid var(--border); backdrop-filter: blur(6px);
+}
+.timer { font-variant-numeric: tabular-nums; font-size: 1.2rem; font-weight: 700; }
+.score { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+.exam-block h3 { margin: 0 0 8px; }
+.exam-block .task + .task { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.writing-area { width: 100%; min-height: 150px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-2); font: inherit; font-size: 1.05rem; line-height: 1.6; resize: vertical; }
+.checklist { list-style: none; padding: 0; margin: 8px 0; }
+.checklist li { margin: 3px 0; }
+.writing-report { margin-top: 10px; }
+
+/* ---------- конспект ---------- */
+.notes-toc { position: sticky; top: 61px; z-index: 4; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--bg); }
+.notes-toc a { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+.notes-toc a:hover { color: var(--text); border-color: var(--accent); }
+.notes-unit { margin: 20px 0 34px; }
+.rule { margin: 14px 0; padding: 14px 18px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); }
+.rule-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; color: var(--accent); }
+.rule p { margin: 6px 0; }
+.ex { margin: 4px 0; padding-left: 12px; border-left: 2px solid var(--accent-2); font-style: italic; }
+.warn-line { margin: 6px 0; color: #f7d58e; }
+.note-table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 0.95rem; }
+.note-table th, .note-table td { padding: 5px 9px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+.note-table th { background: var(--card-2); color: var(--muted); font-weight: 600; }
+.conj-wrap { overflow-x: auto; margin: 8px 0 12px; }
+.conj { border-collapse: collapse; font-size: 0.95rem; }
+.conj th, .conj td { padding: 4px 10px; border: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.conj th { background: var(--card-2); }
+.hl { color: #ff9f7a; font-weight: 800; }
+.refl { color: var(--accent-2); }
+.cheat ul { margin: 4px 0 12px; }
+
+/* ---------- печать ---------- */
+.print-root .sheet { background: #fff; color: #111; padding: 28px 34px; border-radius: 8px; margin: 14px 0; font-size: 14px; line-height: 1.55; }
+.sheet h1 { font-size: 20px; margin: 0 0 6px; }
+.sheet h2 { font-size: 15px; margin: 16px 0 4px; }
+.sheet ol { margin: 4px 0; }
+.sheet li { margin: 5px 0; }
+.sheet-instr { font-style: italic; color: #444; margin: 4px 0; }
+.sheet-box { border: 1px solid #888; padding: 4px 10px; display: inline-block; border-radius: 4px; }
+.ruled { border-bottom: 1px solid #999; height: 28px; }
+.key-alt, .key-type { color: #666; font-size: 12px; }
+.key-list li { margin: 2px 0; }
+@media print {
+  body, html { background: #fff !important; color: #000; }
+  .topbar, .no-print, .accent-bar, .save-warning { display: none !important; }
+  .content { padding: 0; max-width: none; }
+  .print-root .sheet { padding: 0; margin: 0; border-radius: 0; }
+  .key-sheet { break-before: page; }
+  .sheet-block { break-inside: avoid; }
+}

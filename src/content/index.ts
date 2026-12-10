@@ -104,11 +104,12 @@ export type BoxMode = 'exact' | 'extra' | 'none';
 const overlap = (a: Item, b: Item) => a.blanks[0].accept.some((x) => b.blanks[0].accept.includes(x));
 
 /** Собирает задание с рамкой: n пунктов одной темы, ответы не пересекаются; extra — лишние слова из той же темы. */
-export function buildBoxTask(pool: Task[], rng: Rng, n = 6, mode: BoxMode = 'extra', topic?: string): Task | undefined {
+export function buildBoxTask(pool: Task[], rng: Rng, n = 6, mode: BoxMode = 'extra', topic?: string | string[]): Task | undefined {
   const items = pool.flatMap((t) => t.items.map((it) => ({ it, unit: t.unit })));
   const topics = [...new Set(items.map((x) => x.it.topic ?? ''))];
-  const tp = topic ?? rng.pick(topics);
-  const same = rng.shuffle(items.filter((x) => (x.it.topic ?? '') === tp));
+  const tps = topic === undefined ? [rng.pick(topics)] : Array.isArray(topic) ? topic : [topic];
+  const tp = tps.join('+');
+  const same = rng.shuffle(items.filter((x) => tps.includes(x.it.topic ?? '')));
   const chosen: typeof same = [];
   for (const x of same) {
     if (chosen.length >= n) break;

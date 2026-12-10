@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { blanksOf, buildKrExam, examMax } from '../src/content/exam';
+import { analyzeWriting, WRITING } from '../src/content/writing';
+import { checkBlank } from '../src/lib/normalize';
+
+describe('пробная КР', () => {
+  it('ровно 70 пропусков, 10 блоков по 7, ключ проходит проверку (100 вариантов)', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const e = buildKrExam(seed);
+      expect(e.blocks.length, `seed ${seed}`).toBe(10);
+      for (const b of e.blocks) expect(b.sections.reduce((s, x) => s + blanksOf(x.items), 0), `seed ${seed} ${b.id}`).toBe(7);
+      expect(examMax(e)).toBe(70);
+      const texts = e.blocks.flatMap((b) => b.sections.flatMap((s) => s.items.map((it) => it.text)));
+      expect(new Set(texts).size, `seed ${seed}: повторы`).toBe(texts.length);
+      for (const b of e.blocks) for (const s of b.sections) for (const it of s.items) for (const bl of it.blanks) expect(checkBlank(bl.accept[0], bl.accept, bl.full).verdict).toBe('ok');
+      expect(e.writing.length).toBe(2);
+    }
+  });
+
+  it('рамки содержат все ответы своей секции', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const e = buildKrExam(seed);
+      for (const b of e.blocks)
+        for (const s of b.sections)
+          if (s.box) for (const it of s.items) expect(s.box, it.text).toContain(it.blanks[0].accept[0]);
+    }
+  });
+});
+
+describe('свободное письмо', () => {
+  it('образцы проходят весь чек-лист и не содержат «типичных ошибок»', () => {
+    for (const p of WRITING) {
+      const r = analyzeWriting(p, p.sample);
+      expect(r.enough, p.id).toBe(true);
+      for (const c of r.checks) expect(c.ok, `${p.id}: ${c.label}`).toBe(true);
+      expect(r.errors, p.id).toEqual([]);
+    }
+  });
+
+  it('ловит типичные ошибки', () => {
+    const p = WRITING.find((w) => w.id === 'personaje')!;
+    const r = analyzeWriting(p, 'Ella tiene su pelo rubio. Es un poco guapa. El mi primo es alto. Me encanta mucho bailar. No me gusta rock.');
+    const msgs = r.errors.map((e) => e.match);
+    expect(msgs).toEqual(expect.arrayContaining(['tiene su pelo', 'un poco guapa', 'el mi', 'encanta mucho', 'me gusta rock']));
+  });
+
+  it('утро: формы распознаются, ошибки находятся', () => {
+    const p = WRITING.find((w) => w.id === 'manana')!;
+    const good = 'A veces me levanto tarde. Primero me ducho. Después desayuno. Luego me visto y me lavo los dientes después de desayunar.';
+    const r = analyzeWriting(p, good);
+    expect(r.checks.every((c) => c.ok)).toBe(true);
+    const bad = analyzeWriting(p, 'Yo levanto a la siete. Me ducho antes de desayuno. Nunca no bebo café. Yo dormo mucho.');
+    expect(bad.errors.length).toBeGreaterThanOrEqual(5);
+    expect(bad.checks.find((c) => c.id === 'primero')!.ok).toBe(false);
+  });
+
+  it('семья: нужно два разных слова родства', () => {
+    const p = WRITING.find((w) => w.id === 'familia')!;
+    expect(analyzeWriting(p, 'Mi padre es alto. Mi padre es simpático. Mi padre tiene barba.').checks.find((c) => c.id === 'fam')!.ok).toBe(false);
+    expect(analyzeWriting(p, 'Mi padre es alto. Mi hermana es simpática. Mi padre tiene barba.').checks.find((c) => c.id === 'fam')!.ok).toBe(true);
+  });
+
+  it('счётчик предложений', () => {
+    const p = WRITING[0];
+    expect(analyzeWriting(p, 'Es alto. Tiene el pelo rubio.').enough).toBe(false);
+  });
+});

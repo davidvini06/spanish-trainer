@@ -1,0 +1,164 @@
+/**
+ * Генератор пробного варианта: 10 блоков по 7 пропусков (как в Repaso), плюс свободное письмо.
+ */
+import { buildBoxTask, GENERATORS, tasksFor } from './index';
+import { revealBlank } from '../lib/dsl';
+import { Rng } from '../lib/random';
+import type { Item, TaskType, UnitId } from '../lib/types';
+import { genVerbTask } from '../gen/grammar';
+import { genTimeTask } from '../gen/timeTasks';
+import { writingFor, type WritingPrompt } from './writing';
+
+export interface ExamSection {
+  instruction: string;
+  box?: string[];
+  context?: string;
+  type: TaskType;
+  unit: UnitId;
+  items: Item[];
+}
+
+export interface ExamBlock {
+  id: string;
+  title: string;
+  sections: ExamSection[];
+}
+
+export interface Exam {
+  id: string;
+  title: string;
+  createdAt: number;
+  blocks: ExamBlock[];
+  writing: WritingPrompt[];
+  units: UnitId[];
+}
+
+export const BLANKS_PER_BLOCK = 7;
+
+export const blanksOf = (items: Item[]) => items.reduce((s, it) => s + it.blanks.length, 0);
+export const examMax = (e: Exam) => e.blocks.reduce((s, b) => s + b.sections.reduce((a, x) => a + blanksOf(x.items), 0), 0);
+
+/** Берёт пункты из списка, пока не наберётся ровно n пропусков (пункты с лишними пропусками пропускает). */
+export function takeBlanks(items: Item[], n: number, used: Set<string>): Item[] {
+  const out: Item[] = [];
+  let total = 0;
+  for (const it of items) {
+    if (total >= n) break;
+    if (used.has(it.text)) continue;
+    if (total + it.blanks.length > n) continue;
+    out.push(it);
+    used.add(it.text);
+    total += it.blanks.length;
+  }
+  return out;
+}
+
+function items(type: TaskType, units: readonly UnitId[], rng: Rng, filter: (it: Item) => boolean = () => true): Item[] {
+  return rng.shuffle(tasksFor(type, units).flatMap((t) => t.items).filter(filter));
+}
+
+function generated(type: TaskType, rng: Rng, n: number, units: readonly UnitId[]): Item[] {
+  const g = GENERATORS[type];
+  if (!g) return [];
+  return Array.from({ length: n }, () => g.gen(rng, units).items).flat();
+}
+
+/** Вариант КР по юнитам 5–6. */
+export function buildKrExam(seed = Date.now()): Exam {
+  const rng = new Rng(seed);
+  const U: UnitId[] = [5, 6];
+  const used = new Set<string>();
+  const blocks: ExamBlock[] = [];
+  const add = (id: string, title: string, sections: (ExamSection | undefined)[]) => {
+    const ss = sections.filter((s): s is ExamSection => !!s && s.items.length > 0);
+    blocks.push({ id, title, sections: ss });
+  };
+
+  // 1. Внешность и характер
+  const lookPool = [...tasksFor('t1', U)];
+  const b1 = buildBoxTask(lookPool, rng, 7, 'extra', ['look', 'character']);
+  add('look', 'Внешность и характер', [b1 && { instruction: 'Completa las frases con las palabras del recuadro. Hay palabras de más.', box: b1.box, type: 't1', unit: 5, items: b1.items }]);
+
+  // 2. Семья и музыка: определения + музыка
+  const defs = [...tasksFor('t2', U), ...tasksFor('t1', U)];
+  const b2 = buildBoxTask(defs, rng, 7, 'extra', ['def', 'family', 'music']);
+  add('family', 'Семья и музыка', [b2 && { instruction: 'Completa las frases con las palabras del recuadro. Hay palabras de más.', box: b2.box, type: 't2', unit: 5, items: b2.items }]);
+
+  // 3–4. gustar / encantar: форма и местоимение (из одного банка, разные пункты)
+  const gus = [...items('t5', U, rng), ...generated('t5', rng, 20, U)];
+  const forms = takeBlanks(gus.map((it) => ({ ...revealBlank(it, 0), _src: it.text }) as Item), BLANKS_PER_BLOCK, used);
+  add('gustar', 'gustar / encantar', [{ instruction: 'Completa con gusta / gustan o encanta / encantan (el verbo está entre paréntesis).', type: 't5', unit: 5, items: forms }]);
+  const usedSrc = new Set(forms.map((f) => (f as Item & { _src?: string })._src!));
+  const prons = takeBlanks(gus.filter((it) => !usedSrc.has(it.text)).map((it) => revealBlank(it, 1)), BLANKS_PER_BLOCK, used);
+  add('pron', 'Местоимения с gustar', [{ instruction: 'Completa con me, te, le, nos, os o les.', type: 't5', unit: 5, items: prons }]);
+
+  // 5. Притяжательные
+  const poss = [...items('t6', U, rng), ...generated('t6', rng, 10, U)];
+  add('poss', 'Притяжательные', [{ instruction: 'Completa con el posesivo correspondiente. Atención al género y al número.', type: 't6', unit: 5, items: takeBlanks(rng.shuffle(poss), BLANKS_PER_BLOCK, used) }]);
+
+  // 6. Ударения
+  add('acc', 'Ударения (tildes diacríticas)', [{ instruction: 'Elige la opción correcta.', type: 't7', unit: 5, items: takeBlanks(items('t7', U, rng), BLANKS_PER_BLOCK, used) }]);
+
+  // 7. Дни, части суток, частотность: 4 пропуска el/los/Ø + 3 из рамки
+  const days = takeBlanks(items('t8', U, rng), 4, used);
+  const b7 = buildBoxTask(tasksFor('t1', U), rng, 3, 'extra', 'days');
+  add('days', 'Дни, части суток, частотность', [
+    { instruction: 'Escribe el, los o Ø (sin artículo).', type: 't8', unit: 6, items: days },
+    b7 && { instruction: 'Completa con las palabras del recuadro. Hay palabras de más.', box: b7.box, type: 't1', unit: 6, items: b7.items },
+  ]);
+
+  // 8. Время: 3 «дописать часть», 2 «¿Qué hora es?», 2 «¿A qué hora…?»
+  const part = takeBlanks(items('t9', U, rng, (it) => it.topic === 'part'), 3, used);
+  const genT: Item[] = [];
+  while (genT.length < 4) {
+    const t = genTimeTask(rng);
+    const it = t.items[0];
+    const isQ = it.text.startsWith('¿Qué hora es?') && !it.text.includes('без части');
+    const isA = it.text.startsWith('¿A qué hora');
+    const needQ = genT.filter((x) => x.text.startsWith('¿Qué')).length < 2;
+    const needA = genT.filter((x) => x.text.startsWith('¿A qué')).length < 2;
+    if ((isQ && needQ) || (isA && needA)) genT.push({ ...it, explain: it.explain });
+  }
+  add('time', 'Время', [
+    { instruction: 'Escribe la parte de la hora que falta.', type: 't9', unit: 6, items: part },
+    { instruction: 'Escribe la hora en palabras con la parte del día (de la mañana / de la tarde / de la noche).', type: 't9', unit: 6, items: genT },
+  ]);
+
+  // 9. Распорядок и коннекторы: 4 возвратных + 3 коннектора
+  const refl = takeBlanks(
+    [...items('t4', U, rng, (it) => /\b(me|te|se|nos|os) /.test(it.blanks[0].accept[0])), ...Array.from({ length: 10 }, () => genVerbTask(rng, { units: [6], reflexiveOnly: true }).items[0])],
+    4,
+    used,
+  );
+  const conn = takeBlanks(items('t10', U, rng), 3, used);
+  add('routine', 'Распорядок и коннекторы', [
+    { instruction: 'Escribe el verbo en presente. Incluye el pronombre.', type: 't4', unit: 6, items: refl },
+    { instruction: 'Completa con primero, después, luego, antes de o después de (o con el infinitivo con pronombre).', type: 't10', unit: 6, items: conn },
+  ]);
+
+  // 10. Неправильные глаголы
+  const irr = takeBlanks(
+    [
+      ...items('t4', U, rng, (it) => !/\b(me|te|se|nos|os) /.test(it.blanks[0].accept[0])),
+      ...Array.from({ length: 10 }, () => genVerbTask(rng, { units: [6], irregularOnly: true }).items[0]).filter((it) => !it.blanks[0].accept[0].includes(' ')),
+    ],
+    BLANKS_PER_BLOCK,
+    used,
+  );
+  add('irr', 'Неправильные глаголы', [{ instruction: 'Escribe el verbo en presente.', type: 't4', unit: 6, items: irr }]);
+
+  const writing = rng.shuffle(writingFor(U)).slice(0, 2);
+  return { id: `kr-${seed}`, title: 'Пробная КР · юниты 5–6', createdAt: Date.now(), blocks, writing, units: U };
+}
+
+/** Вариант для раздела: КР — юниты 5–6; зачёт — по выбранным юнитам. */
+export function buildExam(section: 'kr' | 'zachet', units: readonly UnitId[], seed = Date.now()): Exam {
+  if (section === 'kr') return buildKrExam(seed);
+  return buildZachetExam(units, seed);
+}
+
+/** Зачёт: заполняется в итерации 3; пока — блоки КР. */
+export function buildZachetExam(units: readonly UnitId[], seed = Date.now()): Exam {
+  const e = buildKrExam(seed);
+  return { ...e, id: `zachet-${seed}`, title: 'Пробный вариант · зачёт', units: [...units] };
+}
