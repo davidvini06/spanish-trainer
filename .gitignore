@@ -1,0 +1,6 @@
+node_modules
+dist
+*.tsbuildinfo
+.DS_Store
+# фото страниц учебника и чужие файлы — не публикуем
+material/
