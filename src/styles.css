@@ -340,3 +340,8 @@ kbd {
 .dw-extra { color: var(--muted); }
 .live-list li { margin: 10px 0; }
 .voice-settings { flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.speak-phrase { font-size: 1.5rem; margin: 14px 0; }
+.btn.danger { border-color: #f87171; color: #f87171; }
+.progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.bar { height: 6px; background: var(--bg-2); border-radius: 3px; overflow: hidden; min-width: 80px; }
+.bar > i { display: block; height: 100%; background: var(--accent); }

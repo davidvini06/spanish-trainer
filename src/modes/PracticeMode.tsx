@@ -32,7 +32,7 @@ export function PracticeMode({ section, arg }: { section: SectionId; arg: string
   const units = useSectionUnits(section);
   const types: TaskType[] = useMemo(() => typesAvailable(section, units).filter((t) => t !== 't13'), [section, units]);
   const sp = data.sections[section];
-  const mistakeList = Object.values(sp.mistakes).filter((m) => units.includes(m.unit)).sort((a, b) => b.count - a.count || b.last - a.last);
+  const mistakeList = Object.values(sp.mistakes).filter((m) => units.includes(m.unit) && m.item.blanks.length > 0).sort((a, b) => b.count - a.count || b.last - a.last);
   const current: TaskType | typeof MISTAKES = arg === MISTAKES ? MISTAKES : types.includes(arg as TaskType) ? (arg as TaskType) : types[0];
   const rng = useRef(new Rng());
   const cursor = useRef({ order: [] as string[], i: 0 });
@@ -48,7 +48,7 @@ export function PracticeMode({ section, arg }: { section: SectionId; arg: string
   const load = useCallback(() => {
     let t: Task | undefined;
     if (current === MISTAKES) {
-      const list = Object.values(dataRef.current.sections[section].mistakes).filter((m) => units.includes(m.unit));
+      const list = Object.values(dataRef.current.sections[section].mistakes).filter((m) => units.includes(m.unit) && m.item.blanks.length > 0);
       if (list.length) {
         const m = list[mistakeIdx.current++ % list.length];
         t = { id: `mistake-${m.key}`, type: m.type, unit: m.unit, context: m.context, items: [m.item] };

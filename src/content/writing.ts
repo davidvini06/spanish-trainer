@@ -181,7 +181,9 @@ export interface WritingReport {
   errors: FoundError[];
 }
 
-export function analyzeWriting(p: WritingPrompt, raw: string): WritingReport {
+export function analyzeWriting(prompt: WritingPrompt, raw: string): WritingReport {
+  // промпт мог прийти из localStorage (RegExp там теряется) — берём живой по id
+  const p = WRITING.find((w) => w.id === prompt.id) ?? prompt;
   const text = raw.toLowerCase().normalize('NFC').replace(/[¿¡]/g, ' ');
   const sentences = countSentences(raw);
   const checks = p.checks.map((c) => {

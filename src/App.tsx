@@ -91,7 +91,7 @@ export function App() {
           {section && mode === 'exam' && <ExamMode section={section} />}
           {section && mode === 'writing' && <WritingMode section={section} />}
           {section && mode === 'listening' && <ListeningMode section={section} />}
-          {section && mode === 'speaking' && <SpeakingMode />}
+          {section && mode === 'speaking' && <SpeakingMode section={section} />}
         </Suspense>
       </main>
     </div>
