@@ -60,6 +60,11 @@ export const TASK_TYPES: TaskTypeInfo[] = [
   { id: 't24', title: 'muy / mucho, qué / cuál', instruction: 'Вставьте пропущенное слово.', units: [3, 4] },
   { id: 't25', title: 'Демонстративы и цвета', instruction: 'Вставьте este/esta/estos/estas/esto или цвет в нужной форме.', units: [4] },
   { id: 't26', title: 'Числа 100–1 000 000', instruction: 'Напишите число словами.', units: [4] },
+  { id: 'au1', title: 'Аудирование: диктант', instruction: 'Запишите фразу на слух.', units: [1, 2, 3, 4, 5, 6] },
+  { id: 'au2', title: 'Аудирование: пропуски в тексте', instruction: 'Впишите пропущенные слова.', units: [1, 2, 3, 4, 5, 6] },
+  { id: 'au3', title: 'Аудирование: вопросы по содержанию', instruction: 'Ответьте по-испански.', units: [1, 2, 3, 4, 5, 6] },
+  { id: 'au4', title: 'Аудирование: верно / неверно', instruction: 'Выберите верно или неверно.', units: [1, 2, 3, 4, 5, 6] },
+  { id: 'pr', title: 'Произношение', instruction: 'Прочитайте фразу вслух.', units: [1, 2, 3, 4, 5, 6] },
 ];
 
 export const typeInfo = (t: TaskType) => TASK_TYPES.find((x) => x.id === t)!;
