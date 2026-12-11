@@ -1,9 +1,27 @@
+import { useEffect, useState } from 'react';
+import { requestPersist, type PersistState } from '../lib/persist';
 import { SECTIONS, UNIT_TITLES, typeInfo, wordsFor } from '../content';
 import { boxHistogram, countLearned } from '../lib/leitner';
 import type { SectionId, TaskType, UnitId } from '../lib/types';
 import { navigate } from '../lib/router';
 import { useAppState } from '../state/AppState';
 import { emptyData, type Stat } from '../state/store';
+
+function PersistNote() {
+  const [st, setSt] = useState<PersistState>();
+  useEffect(() => {
+    void requestPersist().then(setSt);
+  }, []);
+  if (!st) return null;
+  if (st === 'granted') return <p className="ok-text small">✓ Браузер не удалит прогресс сам. Он пропадёт, только если очистить данные сайта вручную.</p>;
+  return (
+    <p className="warn-text small">
+      {st === 'denied' ? 'Браузер пока не дал защиту от автоудаления.' : 'Браузер не поддерживает защиту от автоудаления.'} Прогресс хранится в этом браузере на этом устройстве.
+      {st === 'denied' && ' Chrome даёт защиту, если добавить сайт в закладки или открывать его регулярно; страница попросит снова при следующем заходе.'}
+      {' '}В Safari данные сайта стираются, если не заходить 7 дней.
+    </p>
+  );
+}
 
 const pct = (s?: Stat) => (s && s.total ? Math.round((100 * s.ok) / s.total) : null);
 const cls = (p: number | null) => (p === null ? 'muted' : p >= 80 ? 'ok-text' : p >= 50 ? 'warn-text' : 'bad-text');
@@ -45,6 +63,7 @@ export function ProgressMode({ section }: { section: SectionId }) {
   return (
     <div>
       <h2>Прогресс · {sec.title}</h2>
+      <PersistNote />
       <div className="progress-grid">
         <div className="card">
           <h3>По типам заданий</h3>
