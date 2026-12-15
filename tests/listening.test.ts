@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { LISTENING, gapTask, questionsTask, tfTask } from '../src/content/listening';
+import { KR_LISTENING_TOPICS, LISTENING, gapTask, questionsTask, tfTask, topicTexts } from '../src/content/listening';
+import { blanksOf, listeningBlockFrom } from '../src/content/exam';
+import { Rng } from '../src/lib/random';
 import { checkBlank } from '../src/lib/normalize';
 import { diffScore, diffWords } from '../src/lib/wordDiff';
 import type { UnitId } from '../src/lib/types';
 
 describe('аудирование', () => {
-  it('30–40 текстов, каждый юнит представлен, id уникальны', () => {
+  it('30–50 текстов, каждый юнит представлен, id уникальны', () => {
     expect(LISTENING.length).toBeGreaterThanOrEqual(30);
-    expect(LISTENING.length).toBeLessThanOrEqual(40);
+    expect(LISTENING.length).toBeLessThanOrEqual(50);
     for (const u of [1, 2, 3, 4, 5, 6] as UnitId[]) expect(LISTENING.some((l) => l.unit === u)).toBe(true);
     expect(new Set(LISTENING.map((l) => l.id)).size).toBe(LISTENING.length);
   });
@@ -29,6 +31,23 @@ describe('аудирование', () => {
       const t = gapTask(l, 3);
       expect(t.items.reduce((a, it) => a + it.blanks.length, 0)).toBeGreaterThan(0);
       expect(t.items.reduce((a, it) => a + it.blanks.length, 0)).toBeLessThanOrEqual(6);
+    }
+  });
+});
+
+describe('аудирование по темам КР', () => {
+  it('тексты тем существуют, из юнитов 5–6, по каждой теме собирается блок на 7 баллов', () => {
+    for (const t of KR_LISTENING_TOPICS) {
+      expect(topicTexts(t).length, t.id).toBe(t.texts.length);
+      expect(t.texts.length, t.id).toBeGreaterThanOrEqual(3);
+      for (const l of topicTexts(t)) {
+        expect([5, 6], l.id).toContain(l.unit);
+        for (let seed = 1; seed <= 20; seed++) {
+          const b = listeningBlockFrom([l], new Rng(seed));
+          expect(b, `${l.id} seed ${seed}`).toBeTruthy();
+          expect(b!.sections.reduce((a, s) => a + blanksOf(s.items), 0)).toBe(7);
+        }
+      }
     }
   });
 });

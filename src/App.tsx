@@ -12,6 +12,7 @@ const NotesMode = lazy(() => import('./modes/NotesMode').then((m) => ({ default:
 const ExamMode = lazy(() => import('./modes/ExamMode').then((m) => ({ default: m.ExamMode })));
 const WritingMode = lazy(() => import('./modes/WritingMode').then((m) => ({ default: m.WritingMode })));
 const ListeningMode = lazy(() => import('./modes/ListeningMode').then((m) => ({ default: m.ListeningMode })));
+const KrListeningMode = lazy(() => import('./modes/KrListeningMode').then((m) => ({ default: m.KrListeningMode })));
 const SpeakingMode = lazy(() => import('./modes/SpeakingMode').then((m) => ({ default: m.SpeakingMode })));
 
 export interface ModeDef {
@@ -26,7 +27,7 @@ export const MODES: ModeDef[] = [
   { id: 'practice', label: 'Тренировка', sections: ['kr', 'zachet'] },
   { id: 'writing', label: 'Письмо', sections: ['kr', 'zachet'] },
   { id: 'exam', label: 'Пробный вариант', sections: ['kr', 'zachet'] },
-  { id: 'listening', label: 'Аудирование', sections: ['zachet'] },
+  { id: 'listening', label: 'Аудирование', sections: ['kr', 'zachet'] },
   { id: 'speaking', label: 'Произношение', sections: ['zachet'] },
   { id: 'progress', label: 'Прогресс', sections: ['kr', 'zachet'] },
 ];
@@ -90,7 +91,8 @@ export function App() {
           {section && mode === 'notes' && <NotesMode section={section} />}
           {section && mode === 'exam' && <ExamMode section={section} />}
           {section && mode === 'writing' && <WritingMode section={section} />}
-          {section && mode === 'listening' && <ListeningMode section={section} />}
+          {section === 'zachet' && mode === 'listening' && <ListeningMode section={section} />}
+          {section === 'kr' && mode === 'listening' && <KrListeningMode section={section} />}
           {section && mode === 'speaking' && <SpeakingMode section={section} />}
         </Suspense>
       </main>

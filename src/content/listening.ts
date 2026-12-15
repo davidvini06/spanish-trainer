@@ -168,7 +168,21 @@ B: Tienen seis años.
   L('u5-posesivos', 5, 'Монолог: мои друзья', `
 Mis amigos se llaman Marta y Óscar. Su casa está cerca de la mía. Nuestro bar favorito es pequeño, pero tiene música en vivo los viernes. A nosotros nos encantan los conciertos. A Óscar le gusta mucho el jazz, pero a Marta no le gusta nada.
 `, ['¿Qué hay en el bar los viernes? => música en vivo', '¿A quién le gusta el jazz? => a Óscar || Óscar'], ['A Marta le gusta mucho el jazz. | false', 'El bar es pequeño. | true']),
-
+  L('u5-hermanos', 5, 'Монолог: мои брат и сестра', `
+Tengo dos hermanos. Mi hermano mayor se llama Pablo: es alto, delgado y tiene barba. Mi hermana pequeña, Sara, es rubia y lleva gafas. Nuestros padres viven en Sevilla, pero nosotros vivimos en Madrid.
+`, ['¿Cómo se llama el hermano mayor? => (Se llama) Pablo', '¿Quién lleva gafas? => Sara || su hermana (pequeña)', '¿Dónde viven sus padres? => en Sevilla || Sevilla'], ['Pablo tiene barba. | true', 'Los padres viven en Madrid. | false']),
+  L('u5-caracter', 5, 'Коллеги по работе', `
+A: ¿Cómo es tu nueva compañera de trabajo?
+B: Es muy simpática y trabajadora, pero un poco tímida.
+A: ¿Y tu jefe?
+B: Uf, es antipático y bastante serio. No habla con nadie.
+`, ['¿Cómo es el jefe? => (es) antipático (y bastante serio) || (es) serio', '¿Con quién habla el jefe? => con nadie || nadie'], ['La compañera es un poco tímida. | true', 'El jefe es muy simpático. | false']),
+  L('u5-musica2', 5, 'Что слушает твоя девушка?', `
+A: ¿Qué música os gusta a vosotros?
+B: A mí me encanta el reguetón, pero a mi novia no le gusta nada.
+A: ¿Y qué le gusta a ella?
+B: Le gustan los cantantes de pop. Y toca el piano.
+`, ['¿Qué música le encanta a B? => el reguetón || reguetón', '¿Qué instrumento toca la novia? => el piano || piano'], ['A la novia le gusta mucho el reguetón. | false', 'A la novia le gustan los cantantes de pop. | true']),
   // ---------- Юнит 6 ----------
   L('u6-rutina', 6, 'Монолог: мой день', `
 Normalmente me despierto a las siete menos cuarto, pero me levanto a las siete. Primero me ducho y después me visto. Luego desayuno un café con tostadas. Salgo de casa a las ocho y empiezo a trabajar a las nueve. Vuelvo a casa a las seis y media de la tarde.
@@ -214,6 +228,24 @@ A: Salgo de la universidad a la una y voy a comer con unos amigos.
 B: ¿Vienes a cenar esta noche?
 A: Sí, a las nueve.
 `, ['¿Qué día de la semana es? => (el) martes', '[time] ¿A qué hora sale de la universidad la hija? => a la una || 13:00 || 1:00', '[time] ¿A qué hora va a cenar con su madre? => a las nueve || 21:00'], ['La madre trabaja los martes por la mañana. | false']),
+  L('u6-semana', 6, 'Монолог: моя неделя', `
+Mi semana es muy organizada. Los lunes y los miércoles voy a clase de inglés. Los jueves por la tarde nado en la piscina. Nunca trabajo los sábados, y los domingos siempre como con mis abuelos. A veces voy al cine el viernes por la noche.
+`, ['¿Qué días va a clase de inglés? => los lunes y los miércoles || lunes y miércoles', '¿Con quién come los domingos? => con sus abuelos || con los abuelos', '¿Qué hace a veces el viernes por la noche? => va al cine'], ['Trabaja los sábados. | false', 'Los jueves nada en la piscina. | true']),
+  L('u6-biblioteca', 6, 'Часы работы библиотеки', `
+A: Perdone, ¿a qué hora abre la biblioteca?
+B: Abre a las ocho y media de la mañana y cierra a las nueve de la noche.
+A: ¿Y los sábados?
+B: Los sábados cierra a las dos y cuarto. Los domingos está cerrada.
+`, ['[time] ¿A qué hora abre la biblioteca? => a las ocho y media (de la mañana) || 8:30 || 08:30', '[time] ¿A qué hora cierra los sábados? => a las dos y cuarto (de la tarde) || 14:15 || 2:15'], ['La biblioteca abre los domingos. | false', 'Normalmente cierra a las nueve de la noche. | true']),
+  L('u6-manana', 6, 'Монолог: наше утро', `
+Por la mañana mi hermana y yo nos levantamos a las siete y diez. Primero ella se ducha y yo preparo el desayuno. Después desayunamos juntos. Antes de salir, nos lavamos los dientes. Luego vamos a la universidad en autobús.
+`, ['[time] ¿A qué hora se levantan? => a las siete y diez || 7:10 || 07:10', '¿Qué hace la hermana primero? => se ducha', '¿Cómo van a la universidad? => en autobús'], ['Se lavan los dientes antes de salir. | true', 'Van a la universidad en metro. | false']),
+  L('u6-fiesta', 6, 'Приглашение на вечеринку', `
+A: ¿Vienes a la fiesta de Ana el viernes?
+B: No puedo. El sábado tengo que trabajar y quiero dormir bien.
+A: ¡Qué pena! ¿Y qué haces el domingo?
+B: El domingo juego al fútbol y por la tarde vuelvo a casa de mis padres.
+`, ['¿Por qué no va B a la fiesta? => (porque) tiene que trabajar (el sábado) || (porque) quiere dormir (bien)', '¿A qué juega B el domingo? => al fútbol || fútbol'], ['La fiesta es el sábado. | false', 'B juega al fútbol el domingo. | true']),
 ];
 
 // ---------- Задания из текстов ----------
@@ -290,3 +322,24 @@ export const LIVE_RECORDINGS = [
     license: 'CC0 1.0',
   },
 ];
+
+/** Темы контрольной (юниты 5–6) и тексты, где они звучат. */
+export interface KrListeningTopic {
+  id: string;
+  title: string;
+  /** На что обращать внимание при прослушивании. */
+  focus: string;
+  texts: string[];
+}
+
+export const KR_LISTENING_TOPICS: KrListeningTopic[] = [
+  { id: 'look', title: 'Внешность и характер', focus: 'pelo, ojos, alto / bajo, barba, gafas; simpático, tímido, serio…', texts: ['u5-descripcion', 'u5-novio', 'u5-caracter', 'u5-hermanos'] },
+  { id: 'family', title: 'Семья и притяжательные', focus: 'hermano, cuñada, sobrino, gemelos; mi / su / nuestro', texts: ['u5-familia', 'u5-cuñada', 'u5-hermanos', 'u5-posesivos'] },
+  { id: 'music', title: 'Музыка, gustar / encantar', focus: 'a mí me gusta, a ella le encanta, no… nada; инструменты', texts: ['u5-gustos', 'u5-musica2', 'u5-posesivos', 'u5-novio'] },
+  { id: 'days', title: 'Дни недели и частотность', focus: 'los lunes, el domingo; siempre, a veces, nunca, tres veces a la semana', texts: ['u6-frecuencia', 'u6-semana', 'u6-telefono', 'u6-cita'] },
+  { id: 'time', title: 'Время', focus: 'y cuarto, y media, menos cuarto; de la mañana / tarde / noche', texts: ['u6-hora', 'u6-horario', 'u6-biblioteca', 'u6-cita', 'u6-verbos'] },
+  { id: 'routine', title: 'Распорядок дня и коннекторы', focus: 'me levanto, me ducho; primero, después, luego, antes de', texts: ['u6-rutina', 'u6-manana', 'u6-fin'] },
+  { id: 'irr', title: 'Неправильные глаголы', focus: 'duermo, juego, vuelvo, quiero, puedo, pido, salgo, hago', texts: ['u6-verbos', 'u6-restaurante', 'u6-fiesta', 'u6-fin'] },
+];
+
+export const topicTexts = (t: KrListeningTopic) => t.texts.map((id) => LISTENING.find((l) => l.id === id)!).filter(Boolean);

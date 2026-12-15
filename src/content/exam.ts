@@ -8,7 +8,7 @@ import type { Item, TaskType, UnitId } from '../lib/types';
 import { genVerbTask } from '../gen/grammar';
 import { genTimeTask } from '../gen/timeTasks';
 import { writingFor, type WritingPrompt } from './writing';
-import { gapTask, listeningFor, questionsTask, tfTask } from './listening';
+import { gapTask, listeningFor, questionsTask, tfTask, type Listening } from './listening';
 
 export interface ExamSection {
   instruction: string;
@@ -160,11 +160,24 @@ export function buildKrExam(seed = Date.now()): Exam {
 
 /** Блок аудирования по одному тексту: вопросы, верно/неверно и пропуски — ровно 7 баллов. */
 export function listeningBlock(units: readonly UnitId[], rng: Rng, used: Set<string>): ExamBlock | undefined {
-  for (const l of rng.shuffle(listeningFor(units))) {
+  return listeningBlockFrom(listeningFor(units), rng, used);
+}
+
+/** То же, но из заданного списка текстов (тренировка по темам КР). */
+export function listeningBlockFrom(list: readonly Listening[], rng: Rng, used: Set<string> = new Set()): ExamBlock | undefined {
+  for (const l of rng.shuffle(list)) {
     const q = questionsTask(l).items;
     const tf = tfTask(l).items;
     if (q.length + tf.length > BLANKS_PER_BLOCK) continue;
-    const gaps = takeBlanks(gapTask(l, rng.int(1, 1e6)).items, BLANKS_PER_BLOCK - q.length - tf.length, new Set());
+    // лишние пропуски в реплике (монолог — одна реплика) открываем, чтобы набрать ровно нужное число
+    let need = BLANKS_PER_BLOCK - q.length - tf.length;
+    const gaps: Item[] = [];
+    for (let it of gapTask(l, rng.int(1, 1e6)).items) {
+      if (need <= 0) break;
+      while (it.blanks.length > need) it = revealBlank(it, rng.int(0, it.blanks.length - 1));
+      gaps.push(it);
+      need -= it.blanks.length;
+    }
     if (q.length + tf.length + blanksOf(gaps) !== BLANKS_PER_BLOCK) continue;
     [...q, ...tf, ...gaps].forEach((it) => used.add(it.text));
     const all: ExamSection[] = [
