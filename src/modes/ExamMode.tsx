@@ -5,6 +5,8 @@ import { TaskView } from '../components/TaskView';
 import { AccentBar } from '../components/Accents';
 import { UnitPicker, useSectionUnits } from '../components/UnitPicker';
 import { WritingReportView } from './WritingMode';
+import { Player } from './ListeningMode';
+import { LISTENING } from '../content/listening';
 import { analyzeWriting, WRITING } from '../content/writing';
 import { gradeTask, joinValues, type ItemResult, type Values } from '../lib/grade';
 import { navigate } from '../lib/router';
@@ -124,7 +126,7 @@ export function ExamMode({ section }: { section: SectionId }) {
         <h2>Пробный вариант</h2>
         {section === 'zachet' && <UnitPicker />}
         <p className="muted">
-          {section === 'kr' ? '10 блоков по 7 пропусков (1 балл за пропуск, итог из 70)' : 'До 10 блоков по 7 пропусков из выбранных юнитов (поровну по юнитам)'}, в конце — 2 задания на свободное письмо (оцениваются отдельно по чек-листу). Ответы проверяются после сдачи. Ударения — строго.
+          {section === 'kr' ? '10 блоков по 7 пропусков + аудирование на 7 баллов (1 балл за пропуск, итог из 77)' : 'До 10 блоков по 7 пропусков из выбранных юнитов (поровну по юнитам)'}, в конце — 2 задания на свободное письмо (оцениваются отдельно по чек-листу). Ответы проверяются после сдачи. Ударения — строго.
         </p>
         <div className="row">
           <label>
@@ -185,6 +187,7 @@ export function ExamMode({ section }: { section: SectionId }) {
       {run.exam.blocks.map((b, bi) => (
         <section key={b.id} className="card exam-block">
           <h3>{bi + 1}. {b.title}</h3>
+          {b.listening && <ExamListening id={b.listening} showText={!!done} />}
           {tasks.map((t, i) =>
             t.block === bi ? (
               <TaskView key={t.task.id} task={t.task} values={run.values[i]} onChange={onChange(i)} results={done?.results[i]} start={t.start} reveal={!!done} autoFocus={false} />
@@ -209,6 +212,18 @@ export function ExamMode({ section }: { section: SectionId }) {
       ))}
       {!done && <AccentBar />}
     </div>
+  );
+}
+
+/** Плеер текста в варианте; текст открывается только после сдачи. */
+function ExamListening({ id, showText }: { id: string; showText: boolean }) {
+  const l = LISTENING.find((x) => x.id === id);
+  if (!l) return <p className="warning">Текст для аудирования не найден.</p>;
+  return (
+    <>
+      <p className="muted small">Прослушайте текст (можно несколько раз), затем ответьте. Текст покажется после сдачи.</p>
+      <Player l={l} showText={showText} />
+    </>
   );
 }
 
@@ -256,6 +271,7 @@ export function PrintView({ exam, onClose }: { exam: Exam; onClose: () => void }
         {exam.blocks.map((b, bi) => (
           <div key={b.id} className="sheet-block">
             <h2>{bi + 1}. {b.title}</h2>
+            {b.listening && <p className="sheet-instr">Текст читает преподаватель (он — в ключе) или включите его в тренажёре.</p>}
             {tasks.filter((t) => t.block === bi).map((t) => (
               <div key={t.task.id}>
                 <p className="sheet-instr">{t.task.instruction}</p>
@@ -297,6 +313,15 @@ export function PrintView({ exam, onClose }: { exam: Exam; onClose: () => void }
             )),
           )}
         </ol>
+        {exam.blocks.filter((b) => b.listening).map((b) => {
+          const l = LISTENING.find((x) => x.id === b.listening);
+          return l ? (
+            <div key={b.id}>
+              <h2>Текст для аудирования: {l.title}</h2>
+              {l.lines.map((x, i) => <p key={i} lang="es">{x.sp && <b>{x.sp}: </b>}{x.text}</p>)}
+            </div>
+          ) : null;
+        })}
         {exam.writing.map((w) => (
           <div key={w.id}>
             <h2>{w.title}: чек-лист</h2>

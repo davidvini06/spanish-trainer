@@ -4,12 +4,13 @@ import { analyzeWriting, WRITING } from '../src/content/writing';
 import { checkBlank } from '../src/lib/normalize';
 
 describe('пробная КР', () => {
-  it('ровно 70 пропусков, 10 блоков по 7, ключ проходит проверку (100 вариантов)', () => {
+  it('ровно 77 пропусков, 11 блоков по 7 (последний — аудирование), ключ проходит проверку (100 вариантов)', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const e = buildKrExam(seed);
-      expect(e.blocks.length, `seed ${seed}`).toBe(10);
+      expect(e.blocks.length, `seed ${seed}`).toBe(11);
+      expect(e.blocks[10].listening, `seed ${seed}`).toBeTruthy();
       for (const b of e.blocks) expect(b.sections.reduce((s, x) => s + blanksOf(x.items), 0), `seed ${seed} ${b.id}`).toBe(7);
-      expect(examMax(e)).toBe(70);
+      expect(examMax(e)).toBe(77);
       const texts = e.blocks.flatMap((b) => b.sections.flatMap((s) => s.items.map((it) => it.text)));
       expect(new Set(texts).size, `seed ${seed}: повторы`).toBe(texts.length);
       for (const b of e.blocks) for (const s of b.sections) for (const it of s.items) for (const bl of it.blanks) expect(checkBlank(bl.accept[0], bl.accept, bl.full).verdict).toBe('ok');

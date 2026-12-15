@@ -8,6 +8,7 @@ import type { Item, TaskType, UnitId } from '../lib/types';
 import { genVerbTask } from '../gen/grammar';
 import { genTimeTask } from '../gen/timeTasks';
 import { writingFor, type WritingPrompt } from './writing';
+import { gapTask, listeningFor, questionsTask, tfTask } from './listening';
 
 export interface ExamSection {
   instruction: string;
@@ -22,6 +23,8 @@ export interface ExamBlock {
   id: string;
   title: string;
   sections: ExamSection[];
+  /** id текста из LISTENING: в блоке показывается плеер. */
+  listening?: string;
 }
 
 export interface Exam {
@@ -147,8 +150,32 @@ export function buildKrExam(seed = Date.now()): Exam {
   );
   add('irr', 'Неправильные глаголы', [{ instruction: 'Escribe el verbo en presente.', type: 't4', unit: 6, items: irr }]);
 
+  // 11. Аудирование: вопросы + верно/неверно, добираем до 7 пропусками в тексте
+  const lb = listeningBlock(U, rng, used);
+  if (lb) blocks.push(lb);
+
   const writing = rng.shuffle(writingFor(U)).slice(0, 2);
   return { id: `kr-${seed}`, title: 'Пробная КР · юниты 5–6', createdAt: Date.now(), blocks, writing, units: U };
+}
+
+/** Блок аудирования по одному тексту: вопросы, верно/неверно и пропуски — ровно 7 баллов. */
+export function listeningBlock(units: readonly UnitId[], rng: Rng, used: Set<string>): ExamBlock | undefined {
+  for (const l of rng.shuffle(listeningFor(units))) {
+    const q = questionsTask(l).items;
+    const tf = tfTask(l).items;
+    if (q.length + tf.length > BLANKS_PER_BLOCK) continue;
+    const gaps = takeBlanks(gapTask(l, rng.int(1, 1e6)).items, BLANKS_PER_BLOCK - q.length - tf.length, new Set());
+    if (q.length + tf.length + blanksOf(gaps) !== BLANKS_PER_BLOCK) continue;
+    [...q, ...tf, ...gaps].forEach((it) => used.add(it.text));
+    const all: ExamSection[] = [
+      { instruction: 'Escucha el texto y responde a las preguntas.', type: 'au3', unit: l.unit, items: q },
+      { instruction: '¿Verdadero o falso?', type: 'au4', unit: l.unit, items: tf },
+      { instruction: 'Escucha otra vez y completa las palabras que faltan.', type: 'au2', unit: l.unit, items: gaps },
+    ];
+    const sections = all.filter((x) => x.items.length > 0);
+    return { id: 'listen', title: `Аудирование: ${l.title}`, sections, listening: l.id };
+  }
+  return undefined;
 }
 
 /** Вариант для раздела: КР — юниты 5–6; зачёт — по выбранным юнитам. */

@@ -34,7 +34,7 @@ export function DiffView({ diff }: { diff: DiffToken[] }) {
   );
 }
 
-function Player({ l, showText }: { l: Listening; showText: boolean }) {
+export function Player({ l, showText }: { l: Listening; showText: boolean }) {
   const say = useSpeak();
   const [cur, setCur] = useState(-1);
   const stop = useRef(false);
